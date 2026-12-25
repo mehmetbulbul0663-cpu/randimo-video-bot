@@ -168,26 +168,39 @@ async function kapi1SenaryoUretVeDenetle(dil, trSenaryo) {
 async function kapi2EkranCekVeGozleDenetle(dil) {
   const havuzDir = path.join(KOK, 'video_havuz', dil);
   const olcekler = [1, 0.9];
+  const gruplar = [
+    ['01_isler_liste.png', '02_ayarlar_gider.png', '03_is_emri_yeni.png', '04_terazi_ayar.png', '05_terazi_canli.png', '06_terazi_hesap.png'],
+    ['07_terazi_barkod.png', '08_ters_hesap.png', '09_panel_raporlar.png', '10_fiyat_listesi.png', '11_yardim_asistan.png', '00_ozet_kar.png']
+  ];
   let sonNot = '';
   for (let d = 0; d < olcekler.length; d++) {
     const olcek = olcekler[d];
-    console.log(`[KAPI 2 · Deneme ${d + 1}] ${dil.toUpperCase()} gerçek 1080p ekranları çekiliyor (ölçek=${olcek})...`);
+    console.log(`[KAPI 2 · Deneme ${d + 1}] ${dil.toUpperCase()} tüm 12 gerçek 1080p ekranı çekiliyor (ölçek=${olcek})...`);
     execFileSync(process.execPath, [path.join(KOK, 'ekran_havuz_cek.js'), `--dil=${dil}`, `--olcek=${olcek}`], { stdio: 'inherit' });
 
-    const kontrolDosyalar = ['01_isler_liste.png', '03_is_emri_yeni.png', '09_panel_raporlar.png', '10_fiyat_listesi.png'];
-    const parts = [{ text: `Inspect these 4 Randimo web app 1920x1080 screenshots captured for ISO language "${dil}". Fail if ANY screenshot is blank/broken, shows a crash/404/login wall, has unreadable overlapping/clipped buttons or text, or is still predominantly in Turkish (when dil != "tr"). Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
-    for (const f of kontrolDosyalar) {
-      const p = path.join(havuzDir, f);
-      if (!fs.existsSync(p)) throw new Error('KAPI 2 RED: Eksik ekran görüntüsü ' + f);
-      parts.push({ inline_data: { mime_type: 'image/png', data: fs.readFileSync(p).toString('base64') } });
+    let hepsiGecti = true;
+    for (let g = 0; g < gruplar.length; g++) {
+      const parts = [{ text: `Inspect ALL 6 Randimo web app 1920x1080 screenshots (batch ${g + 1}/2) for ISO language "${dil}". Fail if ANY screenshot has: (1) blank/broken layout or crash/404/login wall, (2) missing font boxes/tofu squares (□□□), (3) cut-off/overflowing buttons or unreadable overlapping text, (4) visible "30 days / 50 recipes" trial badge, or (5) predominantly Turkish UI text (when dil != "tr"). Note: sample company/brand names or currency symbols inside data rows are OK. Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
+      for (const f of gruplar[g]) {
+        const p = path.join(havuzDir, f);
+        if (!fs.existsSync(p)) throw new Error('KAPI 2 RED: Eksik ekran görüntüsü ' + f);
+        parts.push({ inline_data: { mime_type: 'image/png', data: fs.readFileSync(p).toString('base64') } });
+      }
+      const viz = await geminiCagir('You are a strict visual QA engineer.', parts);
+      sonNot = viz.not || '';
+      console.log(`[KAPI 2 · Vision QA · Deneme ${d + 1} · Grup ${g + 1}/2]:`, viz.gecti ? ('PASS — ' + sonNot) : ('FAIL — ' + sonNot));
+      if (!viz.gecti) { hepsiGecti = false; break; }
     }
-    const viz = await geminiCagir('You are a strict visual QA engineer.', parts);
-    sonNot = viz.not || '';
-    console.log(`[KAPI 2 · Vision QA · Deneme ${d + 1}]:`, viz.gecti ? ('PASS — ' + sonNot) : ('FAIL — ' + sonNot));
-    if (viz.gecti) return havuzDir;
-    if (d === 0) console.log('[KAPI 2 · OTO-DÜZELTME] Görsel taşma/kırpılma algılandı; 0.90 ölçekle otomatik yeniden çekiliyor...');
+    if (hepsiGecti) return havuzDir;
+    if (d === 0) console.log('[KAPI 2 · OTO-DÜZELTME] Görsel sorun algılandı; 0.90 ölçekle tüm 12 ekran yeniden çekiliyor...');
   }
-  throw new Error('KAPI 2 RED (Görsel Kalite 2 denemede geçemedi): ' + sonNot);
+  throw new Error('KAPI 2 RED (12 ekran görsel denetimi 2 denemede geçemedi): ' + sonNot);
+}
+
+function sesSeviyeKontrol(mp3Yol, ad) {
+  const out = execFileSync('ffmpeg', ['-i', mp3Yol, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+  // ffmpeg writes volumedetect to stderr; captured below via try/catch if needed
+  return out;
 }
 
 function kapi3SesVeKlipUret(dil, metin, pngYol, dDir, ad) {
@@ -197,12 +210,28 @@ function kapi3SesVeKlipUret(dil, metin, pngYol, dDir, ad) {
   const mp3Yol = path.join(dDir, ad + '.mp3');
   const mp4Yol = path.join(dDir, ad + '.mp4');
 
-  fs.writeFileSync(txtYol, metin, 'utf8');
-  execFileSync('edge-tts', ['--voice', ses, '--file', txtYol, '--write-media', mp3Yol], { stdio: 'pipe' });
+  fs.writeFileSync(txtYol, String(metin || '').replace(/[<>]/g, ' ').trim(), 'utf8');
+  let ttsOk = false;
+  for (let den = 1; den <= 3; den++) {
+    try {
+      execFileSync('edge-tts', ['--voice', ses, '--file', txtYol, '--write-media', mp3Yol], { stdio: 'pipe', timeout: 90000 });
+      if (fs.existsSync(mp3Yol) && fs.statSync(mp3Yol).size > 8000) { ttsOk = true; break; }
+    } catch (e) {
+      if (den === 3) throw new Error(`KAPI 3 RED: Edge-TTS 3 denemede başarısız (${ad}): ${e.message}`);
+    }
+  }
   try { fs.unlinkSync(txtYol); } catch (_) {}
+  if (!ttsOk) throw new Error(`KAPI 3 RED: Geçersiz/boş ses dosyası (${ad})`);
 
   const aSure = ffprobeSure(mp3Yol);
   if (aSure < 4) throw new Error(`KAPI 3 RED: Çok kısa/boş ses (${ad}: ${aSure.toFixed(2)}s)`);
+
+  // Sessiz / bozuk ses tespiti (mean_volume >= -42 dB şartı)
+  const vd = require('child_process').spawnSync('ffmpeg', ['-i', mp3Yol, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
+  const mv = (vd.stderr || '').match(/mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/);
+  if (mv && Number(mv[1]) < -42) {
+    throw new Error(`KAPI 3 RED: Ölü/aşırı kısık ses tespit edildi (${ad}: ${mv[1]} dB)`);
+  }
 
   execFileSync('ffmpeg', [
     '-y',
@@ -218,6 +247,9 @@ function kapi3SesVeKlipUret(dil, metin, pngYol, dDir, ad) {
   const vSure = ffprobeSure(mp4Yol);
   if (Math.abs(vSure - aSure) > 0.15) {
     throw new Error(`KAPI 3 RED: Ses–görüntü senkron sapması (${ad}: v=${vSure.toFixed(2)}s a=${aSure.toFixed(2)}s)`);
+  }
+  if (fs.statSync(mp4Yol).size < 100000) {
+    throw new Error(`KAPI 3 RED: Bozuk/aşırı küçük MP4 (${ad})`);
   }
   return { mp4Yol, sure: vSure };
 }
@@ -363,17 +395,19 @@ async function dilIsle(dil, trSenaryo, haritaObj) {
 
   await kapi4SonVideoKareDenetimi(tamMp4, bolumZaman, dDir, dil);
 
+  const ytTemiz = (s, max) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+  if (bolumZaman.length) bolumZaman[0].sn = 0; // YouTube tıklanabilir chapter şartı: ilk bölüm 00:00
   const ytToken = await youtubeAccessTokenVeKanalDogrula();
-  const chapterSatirlar = bolumZaman.map(b => `${snZaman(b.sn)} ${b.baslik}`).join('\n');
-  const tamDesc = `${cev.tamAciklama}\n\n${chapterSatirlar}\n\nhttps://randimopro.com/${dil}/`;
-  const kisaDesc = `${cev.kisaMetin}\n\nhttps://randimopro.com/${dil}/`;
+  const chapterSatirlar = bolumZaman.map(b => `${snZaman(b.sn)} ${ytTemiz(b.baslik, 80)}`).join('\n');
+  const tamDesc = `${ytTemiz(cev.tamAciklama, 2500)}\n\n${chapterSatirlar}\n\nhttps://randimopro.com/${dil}/`;
+  const kisaDesc = `${ytTemiz(cev.kisaMetin, 2500)}\n\nhttps://randimopro.com/${dil}/`;
 
   const tamId = await youtubeYukle(ytToken, tamMp4, {
-    snippet: { title: String(cev.tamBaslik).slice(0, 95), description: tamDesc.slice(0, 4900), defaultLanguage: dil, defaultAudioLanguage: dil, categoryId: '28' },
+    snippet: { title: ytTemiz(cev.tamBaslik, 95), description: tamDesc.slice(0, 4900), defaultLanguage: dil, defaultAudioLanguage: dil, categoryId: '28' },
     status: { privacyStatus: 'public', selfDeclaredMadeForKids: false }
   });
   const kisaId = await youtubeYukle(ytToken, kisaMp4, {
-    snippet: { title: String(cev.kisaBaslik).slice(0, 95), description: kisaDesc.slice(0, 4900), defaultLanguage: dil, defaultAudioLanguage: dil, categoryId: '28' },
+    snippet: { title: ytTemiz(cev.kisaBaslik, 95), description: kisaDesc.slice(0, 4900), defaultLanguage: dil, defaultAudioLanguage: dil, categoryId: '28' },
     status: { privacyStatus: 'public', selfDeclaredMadeForKids: false }
   });
   if (cev.yorum) {

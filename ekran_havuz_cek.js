@@ -149,9 +149,11 @@ const EKRANLAR = [
       if (${OLCEK} < 1) document.documentElement.style.zoom = String(${OLCEK});
       if (V && V.terazi) V.terazi.onay = 1;
       if (typeof RANDIMO_DIL !== 'undefined' && RANDIMO_DIL.set) RANDIMO_DIL.set(${JSON.stringify(DIL)});
+      document.documentElement.dir = ['ar','fa','he'].includes(${JSON.stringify(DIL)}) ? 'rtl' : 'ltr';
       ciz();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
     `);
-    await bekle(900);
+    await bekle(1000);
 
     const gorulenHash = new Map();
     for (const ek of EKRANLAR) {

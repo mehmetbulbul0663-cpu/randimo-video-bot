@@ -31,10 +31,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: FFmpeg, Fontlar ve Edge-TTS kur (0 TL)
+      - name: FFmpeg, 46-Dil Fontlar ve Edge-TTS kur (0 TL)
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-noto-core fonts-noto-cjk python3-pip
+          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-noto-core fonts-noto-cjk fonts-noto-ui-core python3-pip
           which google-chrome || sudo apt-get install -y chromium || sudo apt-get install -y chromium-browser
           pip3 install --break-system-packages edge-tts
 
@@ -62,5 +62,6 @@ jobs:
           if ! git diff --quiet video_harita.json; then
             git add video_harita.json
             git commit -m "chore(video): 5-kapi onayli yeni dil videolari eklendi"
+            git pull --rebase origin main || true
             git push
           fi

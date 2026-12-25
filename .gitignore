@@ -1,0 +1,9 @@
+_bulut_video_tmp/
+video_havuz/
+*.mp4
+*.mp3
+*.wav
+*.png
+*.log
+.secrets/
+node_modules/

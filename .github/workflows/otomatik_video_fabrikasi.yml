@@ -1,0 +1,66 @@
+name: Randimo 46-Dil Tam Otonom 5-Kapili Video Fabrikasi
+
+on:
+  schedule:
+    # Her gün sabah 07:00 (TR = 04:00 UTC) otomatik sıradaki 2 eksik dili 5 kalite kapısından geçirip yayınlar
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dil:
+        description: 'Tek dil kodu (boş bırakırsanız sıradaki eksik diller seçilir, ör. de)'
+        required: false
+        default: ''
+      adet:
+        description: 'Günde kaç dil üretilsin? (1 dil = 2 video, önerilen: 2)'
+        required: false
+        default: '2'
+
+permissions:
+  contents: write
+
+jobs:
+  video_uret_denetle_yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: FFmpeg, Fontlar ve Edge-TTS kur (0 TL)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core fonts-noto-cjk python3-pip
+          which google-chrome || sudo apt-get install -y chromium || sudo apt-get install -y chromium-browser
+          pip3 install --break-system-packages edge-tts
+
+      - name: 5-Katmanlı Otonom Video Fabrikasını Çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "${{ inputs.dil }}" ]; then
+            node bulut_video_fabrikasi.js --dil=${{ inputs.dil }}
+          else
+            node bulut_video_fabrikasi.js --adet=${{ inputs.adet || '2' }}
+          fi
+
+      - name: Güncellenen video_harita.json kataloğunu kaydet (randimopro.com anında çeker)
+        run: |
+          git config user.name "Randimo Video Bot"
+          git config user.email "info@randimopro.com"
+          if ! git diff --quiet video_harita.json; then
+            git add video_harita.json
+            git commit -m "chore(video): 5-kapi onayli yeni dil videolari eklendi"
+            git push
+          fi

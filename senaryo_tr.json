@@ -1,0 +1,60 @@
+{
+  "dil": "tr",
+  "bolumler": [
+    {
+      "no": 1,
+      "baslik": "Randimo Nedir? Arkasındaki Mühendislik",
+      "metin": "Kanatlı parçalama tesisinde en büyük sorun sadece etin kesimi değil, hangi parçanın gerçekte kaça mal olduğunu bilememektir. Dışarıdan bakıldığında son derece sade ve anlaşılır görünen Randimo'nun arkasında ise muazzam bir mühendislik bulunur. Hesaplama motoru; binlerce farklı parçalama varyasyonu, binlerce gramaj farkı ve mevsimsel karkas parça oranları ile fiyat dengeleri üzerinden binlerce kez denenip sınanmıştır. Siz yalnızca ekrandaki sade adımları kullanırsınız; Randimo ise taze, tabaklı, şoklu her kalemin gerçek maliyetini saniyeler içinde ve kuruşu kuruşuna önünüze koyar."
+    },
+    {
+      "no": 2,
+      "baslik": "Hızlı Kurulum, Güvenlik, Giderler ve Sakatat",
+      "metin": "Programı açtığınızda işletme adınızı ve yönetici şifrenizi bir dakikada tanımlarsınız; yanlış şifre girişlerinde ekran güvenli şekilde kilitlenir. Her ekranın üstündeki soru işareti düğmesi size o adımı tarif eder, ünlem düğmesi ise doğrudan destek ekibimize mesaj iletir. Ayarlar bölümünden işçi sayısı, günlük yevmiye, elektrik, köpük tabak ve şoklama giderlerini bir kez yazdığınızda, bunların tamamı her partinin maliyetine kendiliğinden yansır. Taşlık, ciğer ve yürek gibi karkas dışı ürünler ise tamamen ayrı PLU kodları ve stok çıkışlarıyla yönetilir; karkas verim ve maliyet hesabına asla karışmaz."
+    },
+    {
+      "no": 3,
+      "baslik": "Örnek Manuel İş Emri (Bakiye, Sabit Fiyat ve Kilit)",
+      "metin": "Gelelim günlük kullanıma: manuel iş emri oluşturmak işte bu kadar kolaydır. Yeni iş emri açıp tedarikçiye X Markası, ustaya Hasan Usta yazarsınız. Giren ürüne 120 kilo bütün piliç ve alış fiyatına 70 lira girersiniz. İsterseniz partinin tamamını değil, yalnızca 80 kilosunu parçalayıp kalan 40 kiloyu bakiye olarak bırakabilirsiniz. Tartılan kilolardaki ufak tefek farklılıkları elinizle kolayca düzeltirsiniz. Olur da bir kaleme yanlışlıkla 999 kilo yazılırsa, sistem kırmızı kilit açarak hatalı kayda izin vermez. Örneğin ön sırta 42 lira sabit satış fiyatı yazdığınızda kalan bütün parçaların maliyeti otomatik dengelenir. Son adımda ürünlerin bir kısmını 500 gramlık tabağa, bir kısmını direkt şokluya ayırıp Özet ve Kaydet ile işlemi bitirirsiniz."
+    },
+    {
+      "no": 4,
+      "baslik": "Doğaçlama Terazi Kurma Sihirbazı & Çoklu Terazi",
+      "metin": "Peki tesisinizde terazi bağlamak zor mu? Hiç değil. Ayarlar içinde Tek Tuş Terazi Kurma Sihirbazı'nı çalıştırdığınız anda program ağınızı ve bağlantı noktalarını tarar. Örneğin 192.168.1.45 adresindeki terazinizi ya da USB kablonuzu anında bulur, 9600 hız ve komut ayarını kendi kendine test edip bağlar. İşletmenizde iki, üç ya da dört ayrı terazi olsa bile hepsini tek ekrandan aynı bilgisayara ekleyebilirsiniz; ek kullanıcı satın almanız gerekmez."
+    },
+    {
+      "no": 5,
+      "baslik": "Telefonunuzdan Kurulumsuz Kullanım, Bluetooth & Fotoğraf Yükleme",
+      "metin": "Randimo'yu ofis dışında telefonunuzun tarayıcısından doğrudan kullanabilirsiniz, ayrıca uygulama indirmenize gerek yok. Sahadayken Bluetooth teraziyi telefonunuza bağlayabilir, kameranızla 13 haneli etiket barkodunu okutabilir ya da elinizdeki üretim fişinin fotoğrafını çekip yükleyebilirsiniz. Randimo fotoğraftaki tüm satırları okuyup sanki doğrudan teraziden çekilmiş gibi iş emrini tek dokunuşla oluşturur."
+    },
+    {
+      "no": 6,
+      "baslik": "Teraziden Çekme, Spesiyal/Kalçalı But ve Kaçak Kontrolü",
+      "metin": "Teraziden çek dediğinizde aynı tartımların ikinci kez işlenmemesi için her fiş damgalanır. Sadece but grubu tartıldığında sistem otomatik olarak Spesiyal But veya Kalçalı But kesimi yapıldığını akıllıca anlar. Eğer tezgahta olması gerekenden fazla kırıntı, eksik dönerlik fileto ya da 150 kilo girişe karşı 108 kilo tartım gibi bir uyumsuzluk çıkarsa kırmızı kaçak uyarısı verir. İsterseniz hatalı satırı tablodan elinizle hemen düzeltebilir, gerçek durum buysa Farkı kabul et diyerek iş emrini kurabilirsiniz."
+    },
+    {
+      "no": 7,
+      "baslik": "Sesli ve Canlı Teşhisli Yapay Zekâ Asistanı",
+      "metin": "Takıldığınız bir ayar olduğunda yazmak zorunda değilsiniz. Yapay zekâ asistanının mikrofon simgesine basıp sesle sorunuzu söyleyin; cevabı da sesli olarak dinleyin. Asistan o an açık olan ekranınızı, uyarıları ve hata kayıtlarını okuyup sorunu anında tespit eder; ne yapmanız gerektiğini adım adım söyler ya da tek tıkla ayarı sizin yerinize uygular."
+    },
+    {
+      "no": 8,
+      "baslik": "Ters Hesap ile Sipariş Planlama",
+      "metin": "Bir müşteriniz sizden belirli miktarlarda fileto, baget ve kanat istediğinde fiyat vermeden önce kaç kilo bütün piliç kesmeniz gerektiğini düşünmeyin. İster bilgisayarınızdan ister telefonunuzdan Ters Hesap ekranını açıp istenen kiloları yazın. Randimo gereken toplam bütün piliç miktarını ve yanında elinizde fazla kalacak diğer parçaları tek ekranda hesaplar."
+    },
+    {
+      "no": 9,
+      "baslik": "Tedarikçi, Usta Verimi ve Fire Fazlası / Eksiği Raporları",
+      "metin": "Raporlar bölümünde X, Y ve Z tedarikçilerinden gelen aynı 1.000 kilo maldan hangisinin size daha fazla göğüs veya fileto verdiğini yan yana karşılaştırabilirsiniz. Parçalama ustalarının günlük verim farklarını görebilir ve yeni Fire Farkı sekmesinde hangi iş emrinde fazla fire çıktığını veya hangi partide fire eksiğiyle verim kazancı sağlandığını hem kilo hem tutar bazında net şekilde takip edebilirsiniz."
+    },
+    {
+      "no": 10,
+      "baslik": "KDV Dahil/Hariç Özellikli Akıllı Satış Fiyat Listesi",
+      "metin": "Satış Fiyat Listesi ekranında maliyetinizin üzerine hedef kâr marjınızı, yuvarlama kuralınızı ve dilerseniz referans bütün piliç alış fiyatınızı girersiniz. Fiyatlarınıza KDV dahil ya da KDV hariç seçeneğini işaretleyebilirsiniz; ülkenize göre önerilen KDV oranı otomatik gelir ve ileride oran değiştiğinde kutudan kolayca güncelleyebilirsiniz. KDV dahil seçildiğinde sistem KDV'yi kâr sanmaz, net kârınızı doğru hesaplar. Tek tıkla müşteri PDF listesi, maliyet tasarım PDF'i, iki sayfalı Excel ya da teraziler için PLU fiyat dosyası çıkarırsınız."
+    },
+    {
+      "no": 11,
+      "baslik": "Muhasebe Fişi (Excel + PDF) ve Sürükle-Bırak Rapor Tasarımı",
+      "metin": "Üretim bittiğinde muhasebe tarafına tek satır elle uğraşmazsınız. Üretim reçetesindeki muhasebe fişinizi hem Excel hem de PDF olarak dışarıya çıkarabilir; hangi ham ürünün stoktan düşüleceğini ve hangi çıkan mamulün stoğa ekleneceğini otomatik olarak düzenli şekilde aktarabilirsiniz. Rapor Tasarımı penceresinden de sütunları sürükleyip bırakarak kendi muhasebe programınızın sırasına birebir uyarlayabilirsiniz."
+    }
+  ]
+}

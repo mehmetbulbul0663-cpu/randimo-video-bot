@@ -20,6 +20,7 @@ const argAl = (ad, varsay = '') => {
 };
 
 const DIL = (argAl('--dil', 'de') || 'de').trim().toLowerCase();
+const OLCEK = Math.max(0.8, Math.min(1, Number(argAl('--olcek', '1')) || 1));
 const OUT_DIR = path.join(KOK, 'video_havuz', DIL);
 const CDP_PORT = Number(argAl('--cdp', '9251')) || 9251;
 
@@ -143,8 +144,9 @@ const EKRANLAR = [
 
     await cdp.eval(`
       const st = document.createElement('style');
-      st.textContent = '.rozet, #rwMisafir, #rwCikis { display: none !important; }';
+      st.textContent = '.rozet, #rwMisafir, #rwCikis { display: none !important; }' + (${OLCEK} < 1 ? ' .pen, .perde.calisma .pen { width: min(1260px, 96vw) !important; } .pen-ayak { flex-wrap: wrap !important; }' : '');
       document.head.appendChild(st);
+      if (${OLCEK} < 1) document.documentElement.style.zoom = String(${OLCEK});
       if (V && V.terazi) V.terazi.onay = 1;
       if (typeof RANDIMO_DIL !== 'undefined' && RANDIMO_DIL.set) RANDIMO_DIL.set(${JSON.stringify(DIL)});
       ciz();

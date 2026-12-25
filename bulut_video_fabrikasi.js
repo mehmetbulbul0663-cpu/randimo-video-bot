@@ -167,20 +167,27 @@ async function kapi1SenaryoUretVeDenetle(dil, trSenaryo) {
 
 async function kapi2EkranCekVeGozleDenetle(dil) {
   const havuzDir = path.join(KOK, 'video_havuz', dil);
-  console.log(`[KAPI 2] ${dil.toUpperCase()} gerçek 1080p ekranları çekiliyor...`);
-  execFileSync(process.execPath, [path.join(KOK, 'ekran_havuz_cek.js'), `--dil=${dil}`], { stdio: 'inherit' });
+  const olcekler = [1, 0.9];
+  let sonNot = '';
+  for (let d = 0; d < olcekler.length; d++) {
+    const olcek = olcekler[d];
+    console.log(`[KAPI 2 · Deneme ${d + 1}] ${dil.toUpperCase()} gerçek 1080p ekranları çekiliyor (ölçek=${olcek})...`);
+    execFileSync(process.execPath, [path.join(KOK, 'ekran_havuz_cek.js'), `--dil=${dil}`, `--olcek=${olcek}`], { stdio: 'inherit' });
 
-  const kontrolDosyalar = ['01_isler_liste.png', '03_is_emri_yeni.png', '09_panel_raporlar.png', '10_fiyat_listesi.png'];
-  const parts = [{ text: `Inspect these 4 Randimo web app 1920x1080 screenshots captured for ISO language "${dil}". Fail if ANY screenshot is blank/broken, shows a crash/404/login wall, has unreadable overlapping text, or is still predominantly in Turkish (when dil != "tr"). Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
-  for (const f of kontrolDosyalar) {
-    const p = path.join(havuzDir, f);
-    if (!fs.existsSync(p)) throw new Error('KAPI 2 RED: Eksik ekran görüntüsü ' + f);
-    parts.push({ inline_data: { mime_type: 'image/png', data: fs.readFileSync(p).toString('base64') } });
+    const kontrolDosyalar = ['01_isler_liste.png', '03_is_emri_yeni.png', '09_panel_raporlar.png', '10_fiyat_listesi.png'];
+    const parts = [{ text: `Inspect these 4 Randimo web app 1920x1080 screenshots captured for ISO language "${dil}". Fail if ANY screenshot is blank/broken, shows a crash/404/login wall, has unreadable overlapping/clipped buttons or text, or is still predominantly in Turkish (when dil != "tr"). Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
+    for (const f of kontrolDosyalar) {
+      const p = path.join(havuzDir, f);
+      if (!fs.existsSync(p)) throw new Error('KAPI 2 RED: Eksik ekran görüntüsü ' + f);
+      parts.push({ inline_data: { mime_type: 'image/png', data: fs.readFileSync(p).toString('base64') } });
+    }
+    const viz = await geminiCagir('You are a strict visual QA engineer.', parts);
+    sonNot = viz.not || '';
+    console.log(`[KAPI 2 · Vision QA · Deneme ${d + 1}]:`, viz.gecti ? ('PASS — ' + sonNot) : ('FAIL — ' + sonNot));
+    if (viz.gecti) return havuzDir;
+    if (d === 0) console.log('[KAPI 2 · OTO-DÜZELTME] Görsel taşma/kırpılma algılandı; 0.90 ölçekle otomatik yeniden çekiliyor...');
   }
-  const viz = await geminiCagir('You are a strict visual QA engineer.', parts);
-  console.log('[KAPI 2 · Vision QA]:', viz.gecti ? ('PASS — ' + viz.not) : ('FAIL — ' + viz.not));
-  if (!viz.gecti) throw new Error('KAPI 2 RED (Görsel Kalite): ' + viz.not);
-  return havuzDir;
+  throw new Error('KAPI 2 RED (Görsel Kalite 2 denemede geçemedi): ' + sonNot);
 }
 
 function kapi3SesVeKlipUret(dil, metin, pngYol, dDir, ad) {

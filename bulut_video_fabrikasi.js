@@ -74,28 +74,35 @@ async function geminiCagir(sistem, parts, jsonMod = true) {
   if (!key) throw new Error('GEMINI_API_KEY bulunamadı.');
   let sonHata = '';
   for (const model of GEMINI_MODELLER) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sistem }] },
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          temperature: 0.2,
-          ...(jsonMod ? { responseMimeType: 'application/json' } : {}),
-          maxOutputTokens: 8192
+    for (let agDen = 1; agDen <= 3; agDen++) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sistem }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              temperature: 0.2,
+              ...(jsonMod ? { responseMimeType: 'application/json' } : {}),
+              maxOutputTokens: 8192
+            }
+          })
+        });
+        const j = await r.json();
+        if (!r.ok) {
+          sonHata = `Gemini ${model} (${r.status}): ${JSON.stringify(j).slice(0, 300)}`;
+          if (r.status === 404 || r.status === 429 || r.status >= 500) break;
+          throw new Error(sonHata);
         }
-      })
-    });
-    const j = await r.json();
-    if (!r.ok) {
-      sonHata = `Gemini ${model} (${r.status}): ${JSON.stringify(j).slice(0, 300)}`;
-      if (r.status === 404 || r.status === 429 || r.status >= 500) continue;
-      throw new Error(sonHata);
+        const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+        if (!txt.trim()) { sonHata = `Gemini ${model}: boş yanıt`; break; }
+        return jsonMod ? JSON.parse(txt.replace(/```json|```/g, '').trim()) : txt.trim();
+      } catch (e) {
+        sonHata = `Gemini ${model} ağ hatası (deneme ${agDen}): ${e.message}`;
+        if (agDen < 3) await new Promise(res => setTimeout(res, 2500 * agDen));
+      }
     }
-    const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
-    if (!txt.trim()) { sonHata = `Gemini ${model}: boş yanıt`; continue; }
-    return jsonMod ? JSON.parse(txt.replace(/```json|```/g, '').trim()) : txt.trim();
   }
   throw new Error(sonHata || 'Tüm Gemini modelleri başarısız oldu.');
 }
@@ -265,9 +272,9 @@ async function kapi4SonVideoKareDenetimi(mp4Yol, bolumZaman, dDir, dil) {
   const ornekler = [bolumZaman[0], bolumZaman[3], bolumZaman[7], bolumZaman[10]].filter(Boolean);
   const parts = [{ text: `These frames were extracted from the FINAL rendered 1080p MP4 video for language "${dil}". Fail if ANY frame is black, frozen/corrupted, blurred, or broken. Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
   for (let i = 0; i < ornekler.length; i++) {
-    const kPng = path.join(dDir, `qa_frame_${i}.png`);
-    execFileSync('ffmpeg', ['-y', '-ss', String(ornekler[i].sn + 2), '-i', mp4Yol, '-frames:v', '1', kPng], { stdio: 'pipe' });
-    parts.push({ inline_data: { mime_type: 'image/png', data: fs.readFileSync(kPng).toString('base64') } });
+    const kPng = path.join(dDir, `qa_frame_${i}.jpg`);
+    execFileSync('ffmpeg', ['-y', '-ss', String(ornekler[i].sn + 2), '-i', mp4Yol, '-vf', 'scale=1280:-1', '-q:v', '4', '-frames:v', '1', kPng], { stdio: 'pipe' });
+    parts.push({ inline_data: { mime_type: 'image/jpeg', data: fs.readFileSync(kPng).toString('base64') } });
   }
   const viz = await geminiCagir('You are a strict video encoding QA inspector.', parts);
   console.log('[KAPI 4 · Final MP4 Vision QA]:', viz.gecti ? ('PASS — ' + viz.not) : ('FAIL — ' + viz.not));
@@ -302,6 +309,7 @@ async function youtubeAccessTokenVeKanalDogrula() {
 
 async function youtubeYukle(token, mp4Yol, meta) {
   const stat = fs.statSync(mp4Yol);
+  console.log(`[KAPI 5 · YouTube Yükleme] ${path.basename(mp4Yol)} (${(stat.size / 1048576).toFixed(1)} MB) yükleniyor...`);
   const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     method: 'POST',
     headers: {
@@ -314,10 +322,17 @@ async function youtubeYukle(token, mp4Yol, meta) {
   });
   if (!initRes.ok) throw new Error('YouTube init hata: ' + (await initRes.text()).slice(0, 400));
   const uploadUrl = initRes.headers.get('location');
-  const buf = fs.readFileSync(mp4Yol);
-  const upRes = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(buf.length) }, body: buf });
-  const j = await upRes.json();
-  if (!upRes.ok || !j.id) throw new Error('YouTube upload hata: ' + JSON.stringify(j).slice(0, 400));
+  // Büyük MP4 dosyaları için dayanıklı akışlı curl yüklemesi (Node undici bodyTimeout sınırına takılmaz)
+  const raw = execFileSync('curl', [
+    '-sS', '--retry', '3', '--retry-delay', '5', '--max-time', '900',
+    '-X', 'PUT',
+    '-H', 'Content-Type: video/mp4',
+    '-H', `Content-Length: ${stat.size}`,
+    '--data-binary', `@${mp4Yol}`,
+    uploadUrl
+  ], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+  const j = JSON.parse(raw);
+  if (!j || !j.id) throw new Error('YouTube upload hata: ' + raw.slice(0, 400));
   return j.id;
 }
 

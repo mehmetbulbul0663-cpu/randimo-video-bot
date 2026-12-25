@@ -147,7 +147,7 @@ const EKRANLAR = [
       st.textContent = '.rozet, #rwMisafir, #rwCikis { display: none !important; }' + (${OLCEK} < 1 ? ' .pen, .perde.calisma .pen { width: min(1260px, 96vw) !important; } .pen-ayak { flex-wrap: wrap !important; }' : '');
       document.head.appendChild(st);
       if (${OLCEK} < 1) document.documentElement.style.zoom = String(${OLCEK});
-      if (V && V.terazi) V.terazi.onay = 1;
+      if (V && V.terazi) { V.terazi.onay = 1; if (!V.terazi.izlemeKlasor) V.terazi.izlemeKlasor = 'C:\\ScaleExport\\Daily'; }
       if (typeof RANDIMO_DIL !== 'undefined' && RANDIMO_DIL.set) RANDIMO_DIL.set(${JSON.stringify(DIL)});
       document.documentElement.dir = ['ar','fa','he'].includes(${JSON.stringify(DIL)}) ? 'rtl' : 'ltr';
       ciz();

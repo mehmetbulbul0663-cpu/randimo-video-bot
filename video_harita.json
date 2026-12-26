@@ -943,5 +943,68 @@
         "key": "yt_ch_11"
       }
     ]
+  },
+  "hi": {
+    "id": "GzV1rtazOoI",
+    "sureSn": 348,
+    "kisaId": "y49hkFpeLM8",
+    "kisaSureSn": 32,
+    "bolumler": [
+      {
+        "id": "web_ozellikler",
+        "sn": 0,
+        "key": "yt_ch_01"
+      },
+      {
+        "id": "kurulum_ve_giris",
+        "sn": 43,
+        "key": "yt_ch_02"
+      },
+      {
+        "id": "elle_is_emri",
+        "sn": 82,
+        "key": "yt_ch_04"
+      },
+      {
+        "id": "ayarlar_giderler",
+        "sn": 119,
+        "key": "yt_ch_03"
+      },
+      {
+        "id": "terazi_sihirbaz",
+        "sn": 151,
+        "key": "yt_ch_05"
+      },
+      {
+        "id": "canli_terazi",
+        "sn": 178,
+        "key": "yt_ch_06"
+      },
+      {
+        "id": "terazi_sorun_ve_kacak",
+        "sn": 205,
+        "key": "yt_ch_07"
+      },
+      {
+        "id": "fis_ve_ters_hesap",
+        "sn": 235,
+        "key": "yt_ch_08"
+      },
+      {
+        "id": "panel_ve_raporlar",
+        "sn": 261,
+        "key": "yt_ch_09"
+      },
+      {
+        "id": "fiyat_ve_tasarim",
+        "sn": 289,
+        "key": "yt_ch_10"
+      },
+      {
+        "id": "asistan_yetki_mobil",
+        "sn": 317,
+        "key": "yt_ch_11"
+      }
+    ]
   }
 }

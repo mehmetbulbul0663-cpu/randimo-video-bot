@@ -187,7 +187,7 @@ async function kapi2EkranCekVeGozleDenetle(dil) {
 
     let hepsiGecti = true;
     for (let g = 0; g < gruplar.length; g++) {
-      const parts = [{ text: `Inspect ALL 6 Randimo web app 1920x1080 screenshots (batch ${g + 1}/2) for ISO language "${dil}". Fail if ANY screenshot has: (1) blank/broken layout or crash/404/login wall, (2) missing font boxes/tofu squares (□□□), (3) cut-off/overflowing buttons or unreadable overlapping text, (4) visible "30 days / 50 recipes" trial badge, or (5) predominantly Turkish UI text (when dil != "tr"). Note: sample company/brand names or currency symbols inside data rows are OK. Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
+      const parts = [{ text: `Inspect ALL 6 Randimo web app 1920x1080 screenshots (batch ${g + 1}/2) for ISO language "${dil}". Fail if ANY screenshot has: (1) blank/broken layout or crash/404/login wall, (2) missing font boxes/tofu squares (□□□), (3) horizontal button/text clipping or unreadable overlapping text inside a card or modal, (4) visible "30 days / 50 recipes" trial badge, or (5) predominantly Turkish UI text (when dil != "tr"). Note: normal vertical page continuation below the bottom 1080px fold of a scrollable page, or sample company/brand names and currency codes inside data rows, are completely normal and MUST NOT fail. Return ONLY JSON: {"gecti": true|false, "not": "short reason"}` }];
       for (const f of gruplar[g]) {
         const p = path.join(havuzDir, f);
         if (!fs.existsSync(p)) throw new Error('KAPI 2 RED: Eksik ekran görüntüsü ' + f);

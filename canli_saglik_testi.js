@@ -15,6 +15,7 @@ const SAYFALAR = [
   { yol: '/csb-system-alternative', beklenen: ['hesap_lead.js'] },
   { yol: '/marel-innova-alternative', beklenen: ['hesap_lead.js'] },
   { yol: '/excel-tavuk-maliyet-alternatifi', beklenen: ['hesap_lead.js'] },
+  { yol: '/ortaklik', beklenen: ['/api/ortak-basvuru', 'AW-18476824631'] },
   { yol: '/hesap_lead.js', beklenen: ['AW-18476824631', '/api/hesap-lead'] },
   { yol: '/uygulama/', beklenen: ['web_kopru.js'] },
   { yol: '/uygulama/web_kopru.js', beklenen: ['AW-18476824631', 'ujGJCO7Cm9MdELfwt-pE', 'rwRefWa', 'referansBilgi'] }

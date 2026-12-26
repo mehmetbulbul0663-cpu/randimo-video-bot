@@ -1,0 +1,33 @@
+name: Randimo Haftalik Otonom UX ve Gelir Hunisi Denetcisi
+
+on:
+  schedule:
+    # Her Pazartesi 08:30 TR (05:30 UTC) gerçek Chromium + Gemini Vision ile canlı siteyi denetler ve oto-onarır
+    - cron: '30 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  otonom_denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright & Chromium Kur
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Canli Masaustu + Mobil UX & CRO Denetimi + Oto-Onarim
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HAVUZ_BOT_KEY: ${{ secrets.HAVUZ_BOT_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node otonom_denetci.js

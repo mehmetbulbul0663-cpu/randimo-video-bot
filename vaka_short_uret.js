@@ -163,9 +163,28 @@ Return JSON with keys: "baslik" (<=70 chars, engaging B2B title), "konusma" (55-
   const upJ = JSON.parse(upOut);
   if (!upJ || !upJ.id) throw new Error('YT upload yanıt hata: ' + upOut.slice(0, 300));
   const ytUrl = 'https://youtube.com/shorts/' + upJ.id;
-  console.log('YAYINLANDI:', ytUrl);
+  console.log('YOUTUBE YAYINLANDI:', ytUrl);
 
-  await telegramBildir(`🎬 Haftalık Vaka Short Yayınlandı (${vaka.dil.toUpperCase()}):\n${ytUrl}\n\nLinkedIn Paylaşım Metni:\n${senaryo.linkedin}`);
+  // Opsiyonel Çoklu Kanal Meta Dağıtımı (Facebook Page Reels / Feed) — META_PAGE_ID ve META_PAGE_TOKEN bağlıysa otomatik atar
+  const metaNotlar = [];
+  const fbPageId = (process.env.META_PAGE_ID || '').trim();
+  const fbToken = (process.env.META_PAGE_TOKEN || '').trim();
+  if (fbPageId && fbToken) {
+    try {
+      const fbR = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(fbPageId)}/feed`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          message: `${senaryo.linkedin}\n\n▶ ${ytUrl}\n${vaka.etiket}`,
+          link: ytUrl,
+          access_token: fbToken
+        })
+      });
+      if (fbR.ok) metaNotlar.push('Facebook Sayfası: YAYINLANDI');
+    } catch (_) {}
+  }
+
+  await telegramBildir(`🎬 Haftalık Vaka Short Yayınlandı (${vaka.dil.toUpperCase()}):\n${ytUrl}${metaNotlar.length ? '\n' + metaNotlar.join('\n') : ''}\n\nLinkedIn / Reels Paylaşım Metni:\n${senaryo.linkedin}`);
 })().catch(async err => {
   console.error('VAKA SHORT HATA:', err.message || err);
   await telegramBildir('⚠️ Haftalık Vaka Short hatası: ' + (err.message || err));

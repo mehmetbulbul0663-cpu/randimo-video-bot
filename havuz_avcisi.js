@@ -27,13 +27,60 @@ const MAX_EKLE = Math.max(1, Math.min(60, Number(argAl('--limit', '35')) || 35))
 
 const PAZARLAR = [
   { dil: 'de', ulke: 'Deutschland', iso: 'DE', re: 'gefl[uü]gel|h[aä]hnchen|puten|poultry|fleischgro[sß]|schlachthof' },
+  { dil: 'de', ulke: 'Österreich', iso: 'AT', re: 'gefl[uü]gel|h[aä]hnchen|puten|poultry|schlachthof' },
   { dil: 'pl', ulke: 'Polska', iso: 'PL', re: 'dr[oó]b|kurczak|indyk|ubojnia|rozbi[oó]r|drobi' },
   { dil: 'es', ulke: 'España', iso: 'ES', re: 'pollo|av[ií]cola|despiece|matadero|poller[ií]a' },
   { dil: 'fr', ulke: 'France', iso: 'FR', re: 'volaille|poulet|dinde|abattoir|d[eé]coupe' },
   { dil: 'pt', ulke: 'Portugal', iso: 'PT', re: 'frango|avi[aá]rio|matadouro|aves' },
   { dil: 'nl', ulke: 'Nederland', iso: 'NL', re: 'pluimvee|poelier|gevogelte|kipgroothandel' },
+  { dil: 'nl', ulke: 'België', iso: 'BE', re: 'pluimvee|poelier|gevogelte|volaille|poulet' },
+  { dil: 'it', ulke: 'Italia', iso: 'IT', re: 'pollame|avicol|pollo|tacchino|macello' },
   { dil: 'tr', ulke: 'Türkiye', iso: 'TR', re: 'tavuk|pili[cç]|kanatl[iı]|beyaz et' },
-  { dil: 'en', ulke: 'United Kingdom', iso: 'GB', re: 'poultry|chicken wholesale|halal poultry|meat wholesale' }
+  { dil: 'en', ulke: 'United Kingdom', iso: 'GB', re: 'poultry|chicken wholesale|halal poultry|meat wholesale' },
+  { dil: 'en', ulke: 'Ireland', iso: 'IE', re: 'poultry|chicken|turkey|meat processor' },
+  { dil: 'ar', ulke: 'United Arab Emirates', iso: 'AE', re: 'poultry|chicken|meat|دواجن|دجاج|لحوم' },
+  { dil: 'ar', ulke: 'Saudi Arabia', iso: 'SA', re: 'poultry|chicken|دواجن|دجاج|فروج' },
+  { dil: 'ar', ulke: 'Qatar', iso: 'QA', re: 'poultry|chicken|دواجن|دجاج' },
+  { dil: 'ar', ulke: 'Jordan', iso: 'JO', re: 'poultry|chicken|دواجن|دجاج' }
+];
+
+// Resmi Avrupa & Türkiye Kanatlı Birlikleri (ZDG, NEPLUVI, AVIANZA, KRD, UNAITALIA, BESD-BİR) üyesi gerçek tesisler
+const BIRLIK_TESISLERI = [
+  { firma: 'Storteboom Food Group', web: 'https://www.storteboom.com', ulke: 'Nederland', dil: 'nl', not: 'NEPLUVI_Member' },
+  { firma: 'Esbro B.V.', web: 'https://www.esbro.nl', ulke: 'Nederland', dil: 'nl', not: 'NEPLUVI_Member' },
+  { firma: 'Plukon Food Group', web: 'https://www.plukon.com', ulke: 'Nederland', dil: 'nl', not: 'NEPLUVI_Member' },
+  { firma: 'Clazing B.V.', web: 'https://www.clazing.nl', ulke: 'Nederland', dil: 'nl', not: 'NEPLUVI_Member' },
+  { firma: 'Frisia Food', web: 'https://www.frisiafood.nl', ulke: 'Nederland', dil: 'nl', not: 'NEPLUVI_Member' },
+  { firma: 'Kipco-Damaco', web: 'https://www.damaco-group.com', ulke: 'België', dil: 'nl', not: 'EU_Poultry_Processor' },
+  { firma: 'Grupo Sada', web: 'https://www.gruposada.es', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Grupo Vall Companys Avicola', web: 'https://www.vallcompanys.es', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Coren Avicola', web: 'https://www.coren.es', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Avicola de Galicia (Avigal)', web: 'https://www.avigal.es', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Pujante Avicola', web: 'https://www.pujante.com', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Procavi', web: 'https://www.procavi.es', ulke: 'España', dil: 'es', not: 'AVIANZA_Member' },
+  { firma: 'Sprehe Geflügel', web: 'https://www.sprehe.de', ulke: 'Deutschland', dil: 'de', not: 'ZDG_Member' },
+  { firma: 'Heidemark Mästerkreis', web: 'https://www.heidemark.de', ulke: 'Deutschland', dil: 'de', not: 'ZDG_Member' },
+  { firma: 'Rothkötter Geflügel', web: 'https://www.rothkoetter.de', ulke: 'Deutschland', dil: 'de', not: 'ZDG_Member' },
+  { firma: 'Plukon Deutschland', web: 'https://www.plukon.de', ulke: 'Deutschland', dil: 'de', not: 'ZDG_Member' },
+  { firma: 'Hubers Landhendl', web: 'https://www.huberslandhendl.at', ulke: 'Österreich', dil: 'de', not: 'AT_Poultry_Plant' },
+  { firma: 'SuperDrob S.A.', web: 'https://www.superdrob.pl', ulke: 'Polska', dil: 'pl', not: 'KRD_Member' },
+  { firma: 'Cedrob S.A.', web: 'https://www.cedrob.com.pl', ulke: 'Polska', dil: 'pl', not: 'KRD_Member' },
+  { firma: 'Drobimex Sp. z o.o.', web: 'https://www.drobimex.pl', ulke: 'Polska', dil: 'pl', not: 'KRD_Member' },
+  { firma: 'Indykpol S.A.', web: 'https://www.indykpol.pl', ulke: 'Polska', dil: 'pl', not: 'KRD_Member' },
+  { firma: 'Konspol Holding', web: 'https://www.konspol.com.pl', ulke: 'Polska', dil: 'pl', not: 'KRD_Member' },
+  { firma: 'AIA Agricola Italiana Alimentare', web: 'https://www.aiafood.com', ulke: 'Italia', dil: 'it', not: 'UNAITALIA_Member' },
+  { firma: 'Amadori', web: 'https://www.amadori.it', ulke: 'Italia', dil: 'it', not: 'UNAITALIA_Member' },
+  { firma: 'Fileni', web: 'https://www.fileni.it', ulke: 'Italia', dil: 'it', not: 'UNAITALIA_Member' },
+  { firma: 'Martini Alimentare', web: 'https://www.martinialimentare.it', ulke: 'Italia', dil: 'it', not: 'UNAITALIA_Member' },
+  { firma: 'Ak Piliç', web: 'https://www.akpilic.com.tr', ulke: 'Türkiye', dil: 'tr', not: 'BESDBIR_Member' },
+  { firma: 'Aspiliç', web: 'https://www.aspilic.com.tr', ulke: 'Türkiye', dil: 'tr', not: 'BESDBIR_Member' },
+  { firma: 'Bolca Hindi', web: 'https://www.bolcahindi.com.tr', ulke: 'Türkiye', dil: 'tr', not: 'BESDBIR_Member' },
+  { firma: 'Bu Piliç', web: 'https://www.bupilic.com.tr', ulke: 'Türkiye', dil: 'tr', not: 'BESDBIR_Member' },
+  { firma: 'Al Islami Foods', web: 'https://www.alislamifoods.com', ulke: 'United Arab Emirates', dil: 'ar', not: 'Gulf_Poultry_Leader' },
+  { firma: 'Al Rawdah Poultry (Emirates Modern Poultry)', web: 'https://www.alrawdah.ae', ulke: 'United Arab Emirates', dil: 'ar', not: 'Gulf_Poultry_Leader' },
+  { firma: 'Al Watania Poultry', web: 'https://www.al-watania.com', ulke: 'Saudi Arabia', dil: 'ar', not: 'Gulf_Poultry_Leader' },
+  { firma: 'Fakieh Poultry Farms', web: 'https://www.fakiehpoultry.com', ulke: 'Saudi Arabia', dil: 'ar', not: 'Gulf_Poultry_Leader' },
+  { firma: 'Tanmiah Food Company', web: 'https://www.tanmiah.com', ulke: 'Saudi Arabia', dil: 'ar', not: 'Gulf_Poultry_Leader' }
 ];
 
 const YASAK_DOMAIN_RE = /(aldi|lidl|rewe|edeka|kaufland|carrefour|tesco|asda|sainsbury|morrisons|waitrose|walmart|costco|kroger|migros|bim\.com|a101|sokmarket|facebook|instagram|twitter|tiktok|youtube|wikipedia|google|wixpress|sentry|example\.com|wordpress|bizerba|mettler|digisystem|cas-scale|logo\.com|mikro\.com|ledsoft|erp|software|yazilim|godaddy|sedoparking|hugedomains|dan\.com|afternic)/i;
@@ -295,6 +342,30 @@ async function telegramBildir(mesaj) {
 
   const toplanan = [];
   const gorulen = new Set();
+
+  // AŞAMA 0: Resmi Avrupa, Türkiye ve Körfez Kanatlı Birlikleri Üyeleri (ZDG, NEPLUVI, AVIANZA, KRD, UNAITALIA, BESD-BİR, Gulf)
+  if (!TEK_KAYNAK || TEK_KAYNAK === 'birlik') {
+    console.log('\n[RESMİ BİRLİKLER] Avrupa, TR ve Körfez kanatlı birlik üyeleri taranıyor...');
+    const blist = TEK_DIL ? BIRLIK_TESISLERI.filter(x => x.dil === TEK_DIL) : BIRLIK_TESISLERI;
+    for (const b of blist) {
+      if (toplanan.length >= MAX_EKLE) break;
+      const ep = await sitedenEpostaBul(b.web, false);
+      if (!ep || gorulen.has(ep) || YASAK_DOMAIN_RE.test(ep)) continue;
+      if (!(await mxDogrula(ep))) continue;
+      gorulen.add(ep);
+      toplanan.push({
+        eposta: ep,
+        firma: b.firma.slice(0, 140),
+        ulke: b.ulke,
+        bolge: '',
+        dil: b.dil,
+        not: b.not,
+        kaynak: b.web
+      });
+      console.log(`  + BİRLİK_OK [${b.dil.toUpperCase()}] ${b.firma} -> ${ep}`);
+      await bekle(120);
+    }
+  }
 
   // AŞAMA 1: Resmi Devlet Onaylı Kanatlı Kesimhane & Parçalama Listeleri (UK FSA + FR INSEE + USDA FSIS)
   const resmiKaynaklar = [];

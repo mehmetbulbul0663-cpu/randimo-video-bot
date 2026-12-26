@@ -7,13 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       dil:
-        description: 'Tek dil kodu (boş bırakırsanız en eksik 3 dil otomatik doldurulur, ör. pl)'
+        description: 'Tek dil kodu (boş bırakırsanız tüm resmi kaynaklar + en eksik 3 dil)'
+        required: false
+        default: ''
+      kaynak:
+        description: 'Kaynak (fsa, usda, fr, osm veya boş = hepsi)'
         required: false
         default: ''
       limit:
         description: 'En fazla kaç yeni MX-onaylı firma eklensin?'
         required: false
-        default: '25'
+        default: '35'
 
 jobs:
   havuz_doldur:
@@ -24,14 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: 0 TL MX-Doğrulamalı Yeni Tesisleri Havuza Ekle
+      - name: 0 TL Resmi Kesimhane & MX-Doğrulamalı Yeni Tesisleri Havuza Ekle
         env:
           HAVUZ_BOT_KEY: ${{ secrets.HAVUZ_BOT_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ -n "${{ inputs.dil }}" ]; then
-            node havuz_avcisi.js --dil=${{ inputs.dil }} --limit=${{ inputs.limit || '25' }}
-          else
-            node havuz_avcisi.js --limit=${{ inputs.limit || '25' }}
-          fi
+          ARGS="--limit=${{ inputs.limit || '35' }}"
+          if [ -n "${{ inputs.dil }}" ]; then ARGS="$ARGS --dil=${{ inputs.dil }}"; fi
+          if [ -n "${{ inputs.kaynak }}" ]; then ARGS="$ARGS --kaynak=${{ inputs.kaynak }}"; fi
+          node havuz_avcisi.js $ARGS

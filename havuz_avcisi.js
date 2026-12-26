@@ -114,7 +114,7 @@ function epostaCikar(html) {
   for (const m of String(html || '').matchAll(/[a-zA-Z0-9._%+-]{2,64}@[a-zA-Z0-9.-]{3,120}\.[a-zA-Z]{2,10}/g)) {
     const ep = m[0].toLowerCase();
     if (/\.(png|jpg|jpeg|webp|svg|gif|css|js)$/i.test(ep)) continue;
-    if (/^(noreply|no-reply|privacy|gdpr|datenschutz|webmaster|hostmaster|abuse|postmaster|support@wix|user@domain)@/i.test(ep)) continue;
+    if (/^(noreply|no-reply|privacy|gdpr|dpo|datenschutz|webmaster|hostmaster|abuse|postmaster|support@wix|user@domain)@/i.test(ep)) continue;
     if (YASAK_DOMAIN_RE.test(ep)) continue;
     if (!bulunan.includes(ep)) bulunan.push(ep);
   }

@@ -24,6 +24,70 @@ const VAKALAR = [
 
 const YASAK_RE = /(30\s*g[uü]n|50\s*re[cç]ete|30\s*days|50\s*recipes|f[ıi]r[ıi]n|bakery|ross\s*308|cobb\s*500|\$\d+|€\d+|\d+\s*TL)/i;
 
+const GEMINI_SES = { tr: 'Charon', en: 'Orus', de: 'Charon', es: 'Orus' };
+
+function pcmToWav(pcmBuf, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+  const byteRate = sampleRate * channels * (bitsPerSample / 8);
+  const blockAlign = channels * (bitsPerSample / 8);
+  const hdr = Buffer.alloc(44);
+  hdr.write('RIFF', 0);
+  hdr.writeUInt32LE(36 + pcmBuf.length, 4);
+  hdr.write('WAVE', 8);
+  hdr.write('fmt ', 12);
+  hdr.writeUInt32LE(16, 16);
+  hdr.writeUInt16LE(1, 20);
+  hdr.writeUInt16LE(channels, 22);
+  hdr.writeUInt32LE(sampleRate, 24);
+  hdr.writeUInt32LE(byteRate, 28);
+  hdr.writeUInt16LE(blockAlign, 32);
+  hdr.writeUInt16LE(bitsPerSample, 34);
+  hdr.write('data', 36);
+  hdr.writeUInt32LE(pcmBuf.length, 40);
+  return Buffer.concat([hdr, pcmBuf]);
+}
+
+async function geminiTtsUret(text, dil, outWav) {
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  if (!key) throw new Error('GEMINI_API_KEY eksik');
+  const voiceName = GEMINI_SES[dil] || 'Orus';
+  const yon = `Pronounce brand "Randimo" crisply as "Ran-dee-mo" and domain "randimopro.com" clearly as "ran-dee-mo pro dot com". Read cleanly in natural "${dil}" broadcast pace. No trailing fillers or sounds.\n\n${text}`;
+  const modeller = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+  let sonHata = '';
+  for (const m of modeller) {
+    for (let deneme = 1; deneme <= 2; deneme++) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: yon }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+            }
+          })
+        });
+        const j = await r.json().catch(() => null);
+        if (!r.ok) {
+          sonHata = `${m} HTTP ${r.status}: ${j?.error?.message || ''}`;
+          if (r.status === 404) break;
+          await new Promise(res => setTimeout(res, 1500));
+          continue;
+        }
+        const inline = j?.candidates?.[0]?.content?.parts?.find(p => p?.inlineData?.data)?.inlineData;
+        if (!inline || !inline.data) { sonHata = `${m} boş ses`; continue; }
+        const pcm = Buffer.from(inline.data, 'base64');
+        const wavBuf = (inline.mimeType || '').includes('wav') ? pcm : pcmToWav(pcm, 24000, 1, 16);
+        fs.writeFileSync(outWav, wavBuf);
+        return m;
+      } catch (e) {
+        sonHata = e.message || String(e);
+      }
+    }
+  }
+  throw new Error('Gemini TTS başarısız: ' + sonHata);
+}
+
 async function geminiMetin(prompt) {
   const key = (process.env.GEMINI_API_KEY || '').trim();
   if (!key) throw new Error('GEMINI_API_KEY eksik');
@@ -108,11 +172,31 @@ Return JSON with keys: "baslik" (<=70 chars, engaging B2B title), "konusma" (55-
     gYollar.push(p);
   }
 
-  // Edge-TTS seslendirme
-  const sesHam = path.join(workDir, 'ses_ham.mp3');
+  // Seslendirme: Öncelik Gemini 2.5 TTS (GitHub IP engeline bağışık + fonetik marka kilidi), yedek Edge-TTS
+  const sesHam = path.join(workDir, 'ses_ham.wav');
+  const sesHamMp3 = path.join(workDir, 'ses_ham.mp3');
   const sesNorm = path.join(workDir, 'ses.wav');
-  execFileSync('edge-tts', ['--voice', vaka.ses, '--text', senaryo.konusma, '--write-media', sesHam], { stdio: 'inherit' });
-  execFileSync('ffmpeg', ['-y', '-i', sesHam, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', sesNorm], { stdio: 'inherit' });
+  let sesKaynak = sesHam;
+  try {
+    const ttsModel = await geminiTtsUret(senaryo.konusma, vaka.dil, sesHam);
+    console.log('TTS OK (Gemini):', ttsModel);
+  } catch (ttsErr) {
+    console.warn('Gemini TTS uyarı, Edge-TTS yedek deneniyor:', ttsErr.message || ttsErr);
+    let edgeOk = false;
+    for (let deneme = 1; deneme <= 3; deneme++) {
+      try {
+        execFileSync('edge-tts', ['--voice', vaka.ses, '--text', senaryo.konusma, '--write-media', sesHamMp3], { stdio: 'inherit' });
+        sesKaynak = sesHamMp3;
+        edgeOk = true;
+        break;
+      } catch (e) {
+        if (deneme === 3) throw e;
+        await new Promise(res => setTimeout(res, 2500 * deneme));
+      }
+    }
+    if (!edgeOk) throw new Error('Seslendirme başarısız (Gemini ve Edge-TTS)');
+  }
+  execFileSync('ffmpeg', ['-y', '-i', sesKaynak, '-af', 'silenceremove=start_periods=1:start_silence=0.15:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.25:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11', sesNorm], { stdio: 'inherit' });
 
   const sureStr = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', sesNorm]).toString().trim();
   const sure = Math.max(15, Math.min(55, parseFloat(sureStr) || 26));

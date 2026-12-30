@@ -1,9 +1,9 @@
-name: Randimo 0-TL Haftalik Otomatik Musteri Havuzu Doldurucu
+name: Randimo 0-TL Gunluk Otomatik Musteri Havuzu Doldurucu
 
 on:
   schedule:
-    # Her Pazar sabah 06:00 TR (03:00 UTC) eksik dillerde (<80 aday) MX doğrulamalı yeni tesisler ekler
-    - cron: '0 3 * * 0'
+    # Her sabah 06:00 TR (03:00 UTC) eksik dillerde (<350 aday) EU/ABD/CA/küresel MX doğrulamalı yeni tesisler ekler
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       dil:
@@ -17,12 +17,12 @@ on:
       limit:
         description: 'En fazla kaç yeni MX-onaylı firma eklensin?'
         required: false
-        default: '35'
+        default: '80'
 
 jobs:
   havuz_doldur:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          ARGS="--limit=${{ inputs.limit || '35' }}"
+          ARGS="--limit=${{ inputs.limit || '80' }}"
           if [ -n "${{ inputs.dil }}" ]; then ARGS="$ARGS --dil=${{ inputs.dil }}"; fi
           if [ -n "${{ inputs.kaynak }}" ]; then ARGS="$ARGS --kaynak=${{ inputs.kaynak }}"; fi
           node havuz_avcisi.js $ARGS

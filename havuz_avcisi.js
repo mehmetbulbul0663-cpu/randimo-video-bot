@@ -23,7 +23,7 @@ const argAl = (ad, varsay = '') => {
 };
 const TEK_DIL = (argAl('--dil', '') || '').trim().toLowerCase();
 const TEK_KAYNAK = (argAl('--kaynak', '') || '').trim().toLowerCase(); // fsa | usda | fr | osm | ''
-const MAX_EKLE = Math.max(1, Math.min(60, Number(argAl('--limit', '35')) || 35));
+const MAX_EKLE = Math.max(1, Math.min(120, Number(argAl('--limit', '80')) || 80));
 
 const PAZARLAR = [
   { dil: 'de', ulke: 'Deutschland', iso: 'DE', re: 'gefl[uü]gel|h[aä]hnchen|puten|poultry|fleischgro[sß]|schlachthof' },
@@ -38,6 +38,8 @@ const PAZARLAR = [
   { dil: 'tr', ulke: 'Türkiye', iso: 'TR', re: 'tavuk|pili[cç]|kanatl[iı]|beyaz et' },
   { dil: 'en', ulke: 'United Kingdom', iso: 'GB', re: 'poultry|chicken wholesale|halal poultry|meat wholesale' },
   { dil: 'en', ulke: 'Ireland', iso: 'IE', re: 'poultry|chicken|turkey|meat processor' },
+  { dil: 'en', ulke: 'United States', iso: 'US', re: 'poultry|chicken|meat packing|meat processing|meat wholesale|slaughterhouse|abattoir' },
+  { dil: 'en', ulke: 'Canada', iso: 'CA', re: 'poultry|chicken|meat packing|meat wholesale|slaughterhouse|abattoir' },
   { dil: 'ar', ulke: 'United Arab Emirates', iso: 'AE', re: 'poultry|chicken|meat|دواجن|دجاج|لحوم' },
   { dil: 'ar', ulke: 'Saudi Arabia', iso: 'SA', re: 'poultry|chicken|دواجن|دجاج|فروج' },
   { dil: 'ar', ulke: 'Qatar', iso: 'QA', re: 'poultry|chicken|دواجن|دجاج' },
@@ -369,9 +371,9 @@ async function telegramBildir(mesaj) {
 
   // AŞAMA 1: Resmi Devlet Onaylı Kanatlı Kesimhane & Parçalama Listeleri (UK FSA + FR INSEE + USDA FSIS)
   const resmiKaynaklar = [];
-  if (!TEK_KAYNAK || TEK_KAYNAK === 'fsa') { if (!TEK_DIL || TEK_DIL === 'en') resmiKaynaklar.push(() => ukFsaTara(28)); }
-  if (!TEK_KAYNAK || TEK_KAYNAK === 'fr') { if (!TEK_DIL || TEK_DIL === 'fr') resmiKaynaklar.push(() => frInseeTara(25)); }
-  if (!TEK_KAYNAK || TEK_KAYNAK === 'usda') { if (!TEK_DIL || TEK_DIL === 'en') resmiKaynaklar.push(() => usdaFsisTara(28)); }
+  if (!TEK_KAYNAK || TEK_KAYNAK === 'fsa') { if (!TEK_DIL || TEK_DIL === 'en') resmiKaynaklar.push(() => ukFsaTara(45)); }
+  if (!TEK_KAYNAK || TEK_KAYNAK === 'fr') { if (!TEK_DIL || TEK_DIL === 'fr') resmiKaynaklar.push(() => frInseeTara(45)); }
+  if (!TEK_KAYNAK || TEK_KAYNAK === 'usda') { if (!TEK_DIL || TEK_DIL === 'en') resmiKaynaklar.push(() => usdaFsisTara(60)); }
 
   for (const fn of resmiKaynaklar) {
     if (toplanan.length >= MAX_EKLE) break;
@@ -400,11 +402,11 @@ async function telegramBildir(mesaj) {
     }
   }
 
-  // AŞAMA 2: OpenStreetMap Overpass (Avrupa & TR eksik diller)
+  // AŞAMA 2: OpenStreetMap Overpass (Avrupa, ABD/CA & TR eksik diller)
   if ((!TEK_KAYNAK || TEK_KAYNAK === 'osm') && toplanan.length < MAX_EKLE) {
     const hedefler = TEK_DIL
       ? PAZARLAR.filter(p => p.dil === TEK_DIL)
-      : PAZARLAR.filter(p => (durum.diller[p.dil] || 0) < 120).sort((a, b) => (durum.diller[a.dil] || 0) - (durum.diller[b.dil] || 0)).slice(0, 3);
+      : PAZARLAR.filter(p => (durum.diller[p.dil] || 0) < 350).sort((a, b) => (durum.diller[a.dil] || 0) - (durum.diller[b.dil] || 0)).slice(0, 5);
 
     for (const p of hedefler) {
       if (toplanan.length >= MAX_EKLE) break;

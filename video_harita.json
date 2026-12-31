@@ -126,8 +126,8 @@
     ]
   },
   "bg": {
-    "id": "owuUueaHG34",
-    "sureSn": 301,
+    "id": "PQyWFDOK61Y",
+    "sureSn": 297,
     "kisaId": "QCJ0O6v0WIc",
     "kisaSureSn": 32,
     "bolumler": [
@@ -315,8 +315,8 @@
     ]
   },
   "da": {
-    "id": "2YDqJMaYsOM",
-    "sureSn": 251,
+    "id": "tPMrPvPvqjU",
+    "sureSn": 250,
     "kisaId": "0uDWmiXvcgw",
     "kisaSureSn": 26,
     "bolumler": [
@@ -1071,7 +1071,7 @@
     ]
   },
   "hr": {
-    "id": "l6-xjZ2o_9I",
+    "id": "noISqdv4Amk",
     "sureSn": 268,
     "kisaId": "aj8sb93uE_Q",
     "kisaSureSn": 28,
@@ -1197,8 +1197,8 @@
     ]
   },
   "id": {
-    "id": "e8-b44vdmP8",
-    "sureSn": 306,
+    "id": "6sN5jHPkINw",
+    "sureSn": 308,
     "kisaId": "MWlfKo7FcE8",
     "kisaSureSn": 30,
     "bolumler": [
@@ -1512,8 +1512,8 @@
     ]
   },
   "ko": {
-    "id": "bYxC-0C-hKc",
-    "sureSn": 288,
+    "id": "iEeafT3mpDY",
+    "sureSn": 283,
     "kisaId": "Rov9AGfKCe0",
     "kisaSureSn": 30,
     "bolumler": [
@@ -1827,8 +1827,8 @@
     ]
   },
   "pl": {
-    "id": "QaeZ-bKFgfE",
-    "sureSn": 325,
+    "id": "mRm7NYYRONc",
+    "sureSn": 333,
     "kisaId": "5uP70_KTb4g",
     "kisaSureSn": 33,
     "bolumler": [
@@ -2205,10 +2205,10 @@
     ]
   },
   "sr": {
-    "id": "GYfFZH0Nr78",
-    "sureSn": 258,
-    "kisaId": "uRdzLm9rlDE",
-    "kisaSureSn": 28,
+    "id": "tc10l3ul7hQ",
+    "sureSn": 266,
+    "kisaId": "yFb7fiw71mY",
+    "kisaSureSn": 30,
     "bolumler": [
       {
         "id": "web_ozellikler",
@@ -2217,52 +2217,52 @@
       },
       {
         "id": "kurulum_ve_giris",
-        "sn": 30,
+        "sn": 32,
         "key": "yt_ch_02"
       },
       {
         "id": "elle_is_emri",
-        "sn": 59,
+        "sn": 61,
         "key": "yt_ch_04"
       },
       {
         "id": "ayarlar_giderler",
-        "sn": 87,
+        "sn": 89,
         "key": "yt_ch_03"
       },
       {
         "id": "terazi_sihirbaz",
-        "sn": 110,
+        "sn": 112,
         "key": "yt_ch_05"
       },
       {
         "id": "canli_terazi",
-        "sn": 131,
+        "sn": 135,
         "key": "yt_ch_06"
       },
       {
         "id": "terazi_sorun_ve_kacak",
-        "sn": 150,
+        "sn": 154,
         "key": "yt_ch_07"
       },
       {
         "id": "fis_ve_ters_hesap",
-        "sn": 171,
+        "sn": 176,
         "key": "yt_ch_08"
       },
       {
         "id": "panel_ve_raporlar",
-        "sn": 192,
+        "sn": 199,
         "key": "yt_ch_09"
       },
       {
         "id": "fiyat_ve_tasarim",
-        "sn": 211,
+        "sn": 218,
         "key": "yt_ch_10"
       },
       {
         "id": "asistan_yetki_mobil",
-        "sn": 232,
+        "sn": 239,
         "key": "yt_ch_11"
       }
     ]
@@ -2646,10 +2646,10 @@
     ]
   },
   "vi": {
-    "id": "xisIt__kM0g",
+    "id": "lmFV_E3ruFY",
     "sureSn": 238,
-    "kisaId": "FnagyNOgG0M",
-    "kisaSureSn": 24,
+    "kisaId": "bOsKyQASISE",
+    "kisaSureSn": 26,
     "bolumler": [
       {
         "id": "web_ozellikler",
@@ -2658,52 +2658,52 @@
       },
       {
         "id": "kurulum_ve_giris",
-        "sn": 30,
+        "sn": 29,
         "key": "yt_ch_02"
       },
       {
         "id": "elle_is_emri",
-        "sn": 57,
+        "sn": 56,
         "key": "yt_ch_04"
       },
       {
         "id": "ayarlar_giderler",
-        "sn": 83,
+        "sn": 82,
         "key": "yt_ch_03"
       },
       {
         "id": "terazi_sihirbaz",
-        "sn": 104,
+        "sn": 103,
         "key": "yt_ch_05"
       },
       {
         "id": "canli_terazi",
-        "sn": 124,
+        "sn": 123,
         "key": "yt_ch_06"
       },
       {
         "id": "terazi_sorun_ve_kacak",
-        "sn": 139,
+        "sn": 138,
         "key": "yt_ch_07"
       },
       {
         "id": "fis_ve_ters_hesap",
-        "sn": 157,
+        "sn": 159,
         "key": "yt_ch_08"
       },
       {
         "id": "panel_ve_raporlar",
-        "sn": 177,
+        "sn": 178,
         "key": "yt_ch_09"
       },
       {
         "id": "fiyat_ve_tasarim",
-        "sn": 195,
+        "sn": 196,
         "key": "yt_ch_10"
       },
       {
         "id": "asistan_yetki_mobil",
-        "sn": 215,
+        "sn": 216,
         "key": "yt_ch_11"
       }
     ]
